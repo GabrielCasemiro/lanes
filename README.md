@@ -6,7 +6,7 @@
 
 Native Swift · menu bar app · macOS 14+ · no config required · no SIP changes
 
-<img src="docs/lanes.svg" alt="An ultrawide screen split into four lanes: three Claude Code terminals stacked in lane 1, VS Code across lanes 2–3, and a browser in lane 4" width="860">
+<img src="docs/demos/overview.svg" alt="Animated demo: on an ultrawide split into four lanes, an editor moves and grows across lanes, a browser jumps to lane 4, three Claude Code terminals tile into a grid, and a saved workspace puts everything back in place" width="860">
 
 </div>
 
@@ -18,13 +18,52 @@ Lanes splits each display into vertical **lanes** (4 on an ultrawide, 2 on a reg
 
 ## Features
 
-- **Lane tiling:** ⌃⌥←/→ moves a window one lane; ⌃⌥⇧←/→ shrinks or grows it by one lane. At the screen edge, the window moves on to your next display. With no display there, it narrows toward the edge, one lane per press.
-- **Agent grid:** ⌃⌥A tiles every window of the front app into a balanced grid. Five Claude Code, Codex or Gemini CLI terminals become a row of 3 and a row of 2. It works with your own terminal: Terminal, iTerm2, Ghostty, WezTerm and others.
-- **Workspaces:** save the arrangement of every open window, then restore it with ⌃⌥⌘1–9. Each window returns to its saved slot, and apps that aren't running are launched.
-- **Center for reading:** ⌃⌥C centers a window at 50% width; press again for 60%, then 40%.
-- **Drag to snap:** hold ⇧ while dragging a window to see the lanes, and release to snap. Add ⌘ to stretch across several lanes.
-- **Undo:** ⌃⌥Z returns the focused window to where it was before its last move.
-- **Halves and thirds** are also available when you want them.
+### Move between lanes
+
+<kbd>⌃</kbd><kbd>⌥</kbd><kbd>←</kbd> / <kbd>→</kbd> moves the focused window one lane and keeps its width. <kbd>⌃</kbd><kbd>⌥</kbd><kbd>1</kbd>–<kbd>6</kbd> jumps straight to a lane. At the screen edge the window moves on to your next display. With no display there, it narrows toward the edge, one lane per press.
+
+<img src="docs/demos/move.svg" alt="Animated demo: an editor window steps from lane 1 to lane 4 with Control-Option-Right, then jumps back to lane 1" width="720">
+
+### Grow and shrink
+
+<kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>→</kbd> widens a window by one lane; <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>←</kbd> takes one back. Any width from 860 px to the full 3440 px is a keystroke or two away.
+
+<img src="docs/demos/grow.svg" alt="Animated demo: an editor in lane 2 grows to span lanes 2–4, then shrinks back to one lane" width="720">
+
+### Stack two windows in a lane
+
+<kbd>⌃</kbd><kbd>⌥</kbd><kbd>↑</kbd> / <kbd>↓</kbd> puts a window in the top or bottom half of its lane. Press the same key again for full height.
+
+<img src="docs/demos/stack.svg" alt="Animated demo: a browser takes the top half of lane 4 and a terminal jumps into the bottom half" width="720">
+
+### Center for reading
+
+A maximized window on an ultrawide is unreadable. <kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd> centers it at 50% width; press again for 60%, then 40%. <kbd>⌃</kbd><kbd>⌥</kbd><kbd>↩</kbd> maximizes.
+
+<img src="docs/demos/center.svg" alt="Animated demo: a full-width editor is centered at 50%, then 60%, then 40%, then maximized again" width="720">
+
+### Agent grid
+
+<kbd>⌃</kbd><kbd>⌥</kbd><kbd>A</kbd> tiles every window of the front app into a balanced grid. Five Claude Code, Codex or Gemini CLI terminals become a row of 3 and a row of 2. It works with the terminal you already use: Terminal, iTerm2, Ghostty, WezTerm and others. <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>A</kbd> tiles every window on the display.
+
+<img src="docs/demos/agent-grid.svg" alt="Animated demo: five overlapping Claude Code terminals snap into a 3 plus 2 grid" width="720">
+
+### Workspaces
+
+Save the arrangement of every open window from the menu bar, then restore it with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>1</kbd>–<kbd>9</kbd>. Apps that aren't running are launched, and each window returns to its nearest saved slot.
+
+<img src="docs/demos/workspace.svg" alt="Animated demo: an arranged layout of terminals, editor and browser gets scrambled, then restored with Control-Option-Command-1" width="720">
+
+### Drag to snap
+
+Hold <kbd>⇧</kbd> while dragging a window to see the lanes, and release to snap into the one under the pointer. Add <kbd>⌘</kbd> to stretch across several lanes. Near the top or bottom edge, the target becomes a half-height cell.
+
+<img src="docs/demos/drag.svg" alt="Animated demo: dragging a window with Shift shows the lanes and snaps it into lane 1; dragging again with Shift-Command spans lanes 1 and 2" width="720">
+
+### Also included
+
+- **Undo:** <kbd>⌃</kbd><kbd>⌥</kbd><kbd>Z</kbd> returns the focused window to where it was before its last move.
+- **Halves and thirds** when you want them (see [Shortcuts](#shortcuts)).
 - **Runs in the background:** starts at login, restarts itself if it crashes, and stays out of the Dock.
 
 ## Install
@@ -174,7 +213,7 @@ Lanes only uses public APIs. It doesn't inject code into other apps, so you don'
 
 ## Contributing
 
-Issues and pull requests are welcome. For development, `swift build` compiles the app and `scripts/build-app.sh --install` reinstalls it and restarts the launch agent.
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). For development, `swift build` compiles the app, `scripts/build-app.sh --install` reinstalls it and restarts the launch agent, and `python3 scripts/make-demos.py` regenerates the animations above. Please report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

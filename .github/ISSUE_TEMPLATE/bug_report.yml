@@ -1,0 +1,40 @@
+name: Bug report
+description: A shortcut, snap or workspace didn't do what you expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: The shortcut or action, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Affected app
+      description: The app whose window misbehaved, e.g. iTerm2, Chrome, VS Code.
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 26.3
+    validations:
+      required: true
+  - type: input
+    id: displays
+    attributes:
+      label: Displays
+      placeholder: 3440×1440 ultrawide + MacBook built-in
+  - type: input
+    id: keyboard
+    attributes:
+      label: Keyboard and layout
+      description: Useful for shortcut problems.
+      placeholder: Logitech K850, Brazilian ABNT2
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Lines starting with "Lanes:" from Console.app, if any.
+      render: text

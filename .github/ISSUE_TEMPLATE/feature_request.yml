@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a layout, shortcut or workflow
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe your setup and the workflow that's awkward today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: The shortcut, layout or behaviour you have in mind.

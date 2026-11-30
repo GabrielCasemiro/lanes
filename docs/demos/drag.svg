@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 515" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Hold Shift while dragging to snap into a lane; add Command to span lanes</title>
+  <defs><linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26374a"/><stop offset="1" stop-color="#47627a"/></linearGradient></defs>
+  <rect x="20" y="20" width="920" height="400" rx="16" fill="#14171c"/>
+  <rect x="32" y="32" width="896" height="376" rx="6" fill="url(#wall)"/>
+  <rect x="32" y="32" width="896" height="16" fill="#000000" fill-opacity="0.35"/>
+  <rect x="440" y="420" width="80" height="18" fill="#14171c"/>
+  <rect x="380" y="438" width="200" height="9" rx="4.5" fill="#14171c"/>
+  <g stroke="#ffffff" stroke-opacity="0.2" stroke-dasharray="5 6" stroke-width="1.5">
+    <line x1="256" y1="48" x2="256" y2="408"/><line x1="480" y1="48" x2="480" y2="408"/><line x1="704" y1="48" x2="704" y2="408"/>
+  </g>
+  <g fill="#ffffff" fill-opacity="0.5" font-size="10" font-weight="600" letter-spacing="1.2">
+    <text x="42" y="396">LANE 1</text><text x="266" y="396">LANE 2</text><text x="490" y="396">LANE 3</text><text x="714" y="396">LANE 4</text>
+  </g>
+  <svg x="440" y="150" width="300" height="210" overflow="hidden"><animate attributeName="x" dur="11s" repeatCount="indefinite" keyTimes="0.0000;0.0727;0.2364;0.2727;0.4000;0.5818;0.6182;0.8909;0.9455;1.0000" values="440;440;90;38.0;38.0;320;38.0;38.0;440;440" calcMode="spline" keySplines="0.45 0 0.2 1;0 0 1 1;0.45 0 0.2 1;0.45 0 0.2 1;0 0 1 1;0.45 0 0.2 1;0.45 0 0.2 1;0.45 0 0.2 1;0.45 0 0.2 1"/><animate attributeName="y" dur="11s" repeatCount="indefinite" keyTimes="0.0000;0.0727;0.2364;0.2727;0.4000;0.5818;0.6182;0.8909;0.9455;1.0000" values="150;150;112;54.0;54.0;54.0;54.0;54.0;150;150" calcMode="spline" keySplines="0.45 0 0.2 1;0 0 1 1;0.45 0 0.2 1;0.45 0 0.2 1;0 0 1 1;0.45 0 0.2 1;0.45 0 0.2 1;0.45 0 0.2 1;0.45 0 0.2 1"/><animate attributeName="width" dur="11s" repeatCount="indefinite" keyTimes="0.0000;0.0727;0.2364;0.2727;0.4000;0.5818;0.6182;0.8909;0.9455;1.0000" values="300;300;300;216.5;216.5;216.5;439.0;439.0;300;300" calcMode="spline" keySplines="0.45 0 0.2 1;0 0 1 1;0.45 0 0.2 1;0.45 0 0.2 1;0 0 1 1;0.45 0 0.2 1;0.45 0 0.2 1;0.45 0 0.2 1;0.45 0 0.2 1"/><animate attributeName="height" dur="11s" repeatCount="indefinite" keyTimes="0.0000;0.0727;0.2364;0.2727;0.4000;0.5818;0.6182;0.8909;0.9455;1.0000" values="210;210;210;348.0;348.0;348.0;348.0;348.0;210;210" calcMode="spline" keySplines="0.45 0 0.2 1;0 0 1 1;0.45 0 0.2 1;0.45 0 0.2 1;0 0 1 1;0.45 0 0.2 1;0.45 0 0.2 1;0.45 0 0.2 1;0.45 0 0.2 1"/>
+  <rect width="100%" height="100%" rx="7" fill="#1d2230"/>
+  <rect width="100%" height="17" fill="#ffffff" fill-opacity="0.07"/>
+  <circle cx="11" cy="8.5" r="3.6" fill="#ff5f57"/><circle cx="22" cy="8.5" r="3.6" fill="#febc2e"/><circle cx="33" cy="8.5" r="3.6" fill="#28c840"/>
+  <text x="44" y="12.5" font-size="10" fill="#cfd5df">auth.ts — VS Code</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11"><text x="12" y="38" fill="#9fb3d9">import { Router } from "express"</text><text x="12" y="55" fill="#9fb3d9">export const auth = Router()</text><text x="12" y="72" fill="#9fb3d9">auth.post("/login", async (req) =&gt; {</text><text x="12" y="89" fill="#9fb3d9">  const user = await find(req.body)</text><text x="12" y="106" fill="#9fb3d9" fill-opacity="0.5">  // TODO: rate limit</text><text x="12" y="123" fill="#9fb3d9">  return sign(user)</text><text x="12" y="140" fill="#9fb3d9">})</text></g>
+  <rect width="100%" height="100%" rx="7" fill="none" stroke="#5b8dff" stroke-width="5" opacity="0"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" keyTimes="0.0000;0.0364;0.0500;0.8773;0.8909;1.0000" values="0;0;1;1;0;0"/></rect>
+</svg><g opacity="0"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" keyTimes="0.0000;0.1182;0.1273;0.2409;0.2500;0.4273;0.4364;0.5864;0.5955;1.0000" values="0;0;1;1;0;0;1;1;0;0"/>
+  <rect x="38.0" y="54.0" width="216.5" height="348.0" rx="7" fill="#000000" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="6 6"/><rect x="260.5" y="54.0" width="216.5" height="348.0" rx="7" fill="#000000" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="6 6"/><rect x="483.0" y="54.0" width="216.5" height="348.0" rx="7" fill="#000000" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="6 6"/><rect x="705.5" y="54.0" width="216.5" height="348.0" rx="7" fill="#000000" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <rect x="260.5" y="54.0" width="216.5" height="348.0" rx="7" fill="#5b8dff" fill-opacity="0.32" stroke="#5b8dff" stroke-width="3">
+    <animate attributeName="x" dur="11s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.1864;0.5018;1.0000" values="260.5;38.0;38.0;38.0"/><animate attributeName="width" dur="11s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.1864;0.5018;1.0000" values="216.5;216.5;439.0;439.0"/>
+  </rect>
+</g><g><animateTransform attributeName="transform" type="translate" dur="11s" repeatCount="indefinite"
+    keyTimes="0.0000;0.0727;0.2364;0.3273;0.4000;0.5818;0.6727;0.8909;0.9455;1" values="500 158;500 158;150 120;150 120;98.0 62.0;380 62.0;380 62.0;380 62.0;500 158;500 158" calcMode="spline" keySplines="0.45 0 0.2 1;0 0 1 1;0.45 0 0.2 1;0.45 0 0.2 1;0 0 1 1;0.45 0 0.2 1;0.45 0 0.2 1;0.45 0 0.2 1;0.45 0 0.2 1"/>
+  <path d="M0 0 L0 17 L4.5 13 L7.5 20 L10.5 18.8 L7.6 12 L13 12 Z" fill="#ffffff" stroke="#14171c" stroke-width="1.2"/>
+</g>
+  <g opacity="0"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" keyTimes="0.0000;0.0727;0.0864;0.2773;0.2909;1.0000" values="0;0;1;1;0;0"/>
+  <rect x="230" y="462" width="500" height="40" rx="20" fill="#f2b62d"/>
+  <text x="256" y="488" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="700" fill="#14171c">⇧ drag</text>
+  <text x="356" y="488" font-size="15" font-weight="600" fill="#14171c">Hold Shift to see the lanes, drop to snap</text>
+</g><g opacity="0"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" keyTimes="0.0000;0.3818;0.3955;0.6409;0.6545;1.0000" values="0;0;1;1;0;0"/>
+  <rect x="230" y="462" width="500" height="40" rx="20" fill="#f2b62d"/>
+  <text x="256" y="488" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="700" fill="#14171c">⇧⌘ drag</text>
+  <text x="356" y="488" font-size="15" font-weight="600" fill="#14171c">Add Command to span several lanes</text>
+</g><g opacity="0"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" keyTimes="0.0000;0.6545;0.6682;0.8773;0.8909;1.0000" values="0;0;1;1;0;0"/>
+  <rect x="230" y="462" width="500" height="40" rx="20" fill="#f2b62d"/>
+  <text x="256" y="488" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="700" fill="#14171c">✓</text>
+  <text x="356" y="488" font-size="15" font-weight="600" fill="#14171c">Lanes 1–2: 1708 px</text>
+</g>
+</svg>
