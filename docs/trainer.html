@@ -1,0 +1,647 @@
+<title>Lanes Trainer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a desk — simulated 3440×1440 monitor on top, lesson rail + keyboard reference below. */
+:root {
+  --bg: #eceff3;
+  --panel: #ffffff;
+  --ink: #161a21;
+  --muted: #5b6472;
+  --line: #d5dae2;
+  --accent: #2f6fec;
+  --accent-ink: #ffffff;
+  --goal: #d99a00;
+  --ok: #1f9d5a;
+  --cap: #f6f7f9;
+  --cap-edge: #c3c9d3;
+  --bezel: #1b1e24;
+  --wall-a: #2a3b4d;
+  --wall-b: #46627a;
+  --term: #0e1014;
+  --term-ink: #b9f3c9;
+  --code: #1d2230;
+  --code-ink: #9fb3d9;
+  --web: #f5f6f8;
+  --web-ink: #c9ced8;
+  --chrome: #2a2e37;
+  --display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101217; --panel: #191c23; --ink: #e8eaef; --muted: #9aa2ae; --line: #2b303a;
+    --accent: #5b8dff; --accent-ink: #0c0f14; --goal: #f2b62d; --ok: #3fcf83;
+    --cap: #232731; --cap-edge: #3a404c; --bezel: #050608; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101217; --panel: #191c23; --ink: #e8eaef; --muted: #9aa2ae; --line: #2b303a;
+  --accent: #5b8dff; --accent-ink: #0c0f14; --goal: #f2b62d; --ok: #3fcf83;
+  --cap: #232731; --cap-edge: #3a404c; --bezel: #050608; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 22px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 4vw, 40px); margin: 0; letter-spacing: -0.01em; line-height: 1.05; }
+h1 span { color: var(--muted); font-weight: 500; }
+.lede { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+.note { font-size: 13px; color: var(--muted); max-width: 46ch; border-left: 2px solid var(--goal); padding-left: 10px; }
+.note b { color: var(--ink); font-weight: 600; }
+
+/* Monitor */
+.monitor { display: grid; justify-items: center; }
+.bezel { width: 100%; background: var(--bezel); border-radius: 14px; padding: clamp(5px, 0.9vw, 12px); box-shadow: 0 18px 40px -24px rgba(0,0,0,.55); }
+.screen { position: relative; aspect-ratio: 3440 / 1440; border-radius: 4px; overflow: hidden; background: linear-gradient(135deg, var(--wall-a), var(--wall-b)); container-type: inline-size; user-select: none; -webkit-user-select: none; touch-action: none; }
+.menubar { position: absolute; inset: 0 0 auto 0; height: calc(25 / 1440 * 100%); background: rgba(20,24,30,.55); backdrop-filter: blur(6px); display: flex; align-items: center; gap: 1.2cqw; padding: 0 1cqw; color: #e9edf3; font-size: max(7px, .62cqw); font-weight: 500; }
+.menubar .lanes-icon { margin-left: auto; display: inline-flex; gap: 1px; padding: 1px 3px; border-radius: 3px; background: rgba(255,255,255,.18); }
+.menubar .lanes-icon i { width: 3px; height: 7px; background: #fff; border-radius: 1px; display: block; }
+.desk { position: absolute; left: 0; right: 0; bottom: 0; top: calc(25 / 1440 * 100%); }
+.ruler { position: absolute; inset: 0; pointer-events: none; }
+.ruler div { position: absolute; top: 0; bottom: 0; border-left: 1px dashed rgba(255,255,255,.14); }
+.ruler span { position: absolute; top: .5cqw; left: .5cqw; font: 500 max(7px, .6cqw) var(--mono); color: rgba(255,255,255,.45); letter-spacing: .06em; text-transform: uppercase; }
+
+.win { position: absolute; border-radius: max(4px, .45cqw); overflow: hidden; background: var(--chrome); box-shadow: 0 .6cqw 1.6cqw rgba(0,0,0,.35); transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease, box-shadow .2s; display: flex; flex-direction: column; outline: 0 solid var(--accent); }
+.win.dragging { transition: none; }
+.win.focused { outline: max(2px, .18cqw) solid var(--accent); box-shadow: 0 .8cqw 2.4cqw rgba(0,0,0,.5); }
+.win.shake { animation: shake .3s; }
+@keyframes shake { 25% { translate: -6px 0; } 50% { translate: 5px 0; } 75% { translate: -3px 0; } }
+.bar { flex: none; height: max(12px, 1.05cqw); display: flex; align-items: center; gap: max(2px, .25cqw); padding: 0 max(4px, .45cqw); background: rgba(255,255,255,.06); cursor: grab; color: #cfd5df; font-size: max(7px, .6cqw); white-space: nowrap; overflow: hidden; }
+.bar:active { cursor: grabbing; }
+.bar i { width: max(4px, .42cqw); height: max(4px, .42cqw); border-radius: 50%; flex: none; }
+.bar i:nth-child(1) { background: #ff5f57; } .bar i:nth-child(2) { background: #febc2e; } .bar i:nth-child(3) { background: #28c840; }
+.bar b { font-weight: 500; margin-left: max(3px, .4cqw); overflow: hidden; text-overflow: ellipsis; }
+.body { flex: 1; padding: max(4px, .6cqw); font: max(6px, .58cqw)/1.55 var(--mono); overflow: hidden; }
+.app-term .body { background: var(--term); color: var(--term-ink); }
+.app-code .body { background: var(--code); color: var(--code-ink); }
+.app-web .body { background: var(--web); }
+.line { display: block; white-space: nowrap; overflow: hidden; }
+.dim { opacity: .5; }
+.web-hero { height: 22%; background: var(--web-ink); border-radius: 3px; margin-bottom: 6%; }
+.web-row { height: 6%; background: var(--web-ink); border-radius: 2px; margin-bottom: 4%; opacity: .7; }
+
+.ghost { position: absolute; border: max(2px, .16cqw) dashed var(--goal); border-radius: max(4px, .45cqw); background: color-mix(in srgb, var(--goal) 14%, transparent); pointer-events: none; z-index: 900; display: grid; place-items: center; transition: all .2s; }
+.ghost span { font: 600 max(8px, .8cqw) var(--body); color: #fff; background: color-mix(in srgb, var(--goal) 85%, black); padding: .15em .6em; border-radius: 99px; }
+.ghost.met { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, transparent); }
+.ghost.met span { background: var(--ok); }
+
+.overlay { position: absolute; inset: 0; pointer-events: none; z-index: 950; }
+.overlay .lane { position: absolute; border: 1.5px dashed rgba(255,255,255,.4); border-radius: max(4px, .45cqw); background: rgba(0,0,0,.1); }
+.overlay .hit { position: absolute; border: 3px solid var(--accent); border-radius: max(4px, .45cqw); background: color-mix(in srgb, var(--accent) 30%, transparent); display: grid; place-items: center; color: #fff; font: 600 max(9px, 1.1cqw) var(--body); text-shadow: 0 1px 6px #000; }
+
+.hud { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1000; background: rgba(18,20,26,.82); color: #fff; padding: 1cqw 1.6cqw; border-radius: 1cqw; display: grid; justify-items: center; gap: .3cqw; opacity: 0; transition: opacity .25s; pointer-events: none; backdrop-filter: blur(8px); }
+.hud.show { opacity: 1; }
+.hud .k { font: 500 max(14px, 2.2cqw) var(--mono); letter-spacing: .08em; }
+.hud .t { font-size: max(9px, .9cqw); opacity: .8; white-space: nowrap; }
+
+.readout { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; width: 100%; padding: 10px 4px 0; font: 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.readout b { color: var(--ink); font-weight: 500; }
+.readout label { display: inline-flex; gap: 8px; align-items: center; font-family: var(--body); }
+select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+
+/* Lower grid */
+.lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) { .lower { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+h2 { font-family: var(--display); font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+.sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+
+.lessons { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lesson { border: 1px solid var(--line); border-radius: 10px; }
+.lesson > button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; cursor: pointer; border-radius: 10px; }
+.lesson > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lesson .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 500 12px var(--mono); border: 1.5px solid var(--cap-edge); color: var(--muted); }
+.lesson.done .n { background: var(--ok); border-color: var(--ok); color: #fff; }
+.lesson.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.lesson .name { font-weight: 600; }
+.lesson .keys { font: 12px var(--mono); color: var(--muted); }
+.lesson .detail { padding: 0 12px 12px 48px; font-size: 14px; color: var(--muted); display: grid; gap: 8px; }
+.lesson .detail p { margin: 0; }
+.lesson .detail strong { color: var(--ink); font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: 500 13px var(--body); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--cap); color: var(--ink); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.status { font-size: 13px; font-weight: 600; color: var(--ok); }
+
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 22px; }
+.group h3 { font: 600 11px var(--body); text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 0 0 8px; }
+.cmd { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 5px 6px; border-radius: 7px; cursor: pointer; font-size: 14px; }
+.cmd:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.cmd:focus-visible { outline: 2px solid var(--accent); }
+.cmd.flash { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+kbd { font: 500 12px var(--mono); display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 5px; background: var(--cap); border: 1px solid var(--cap-edge); border-bottom-width: 2px; color: var(--ink); }
+.caps { display: inline-flex; gap: 3px; flex: none; }
+.tip { margin-top: 16px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+
+.check { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 24px; align-items: center; }
+.check .sub { margin: 0; }
+.check .sub b { color: var(--ink); font-weight: 600; }
+@media (max-width: 760px) { .check { grid-template-columns: minmax(0, 1fr); } }
+.mods { display: flex; flex-wrap: wrap; gap: 8px; }
+.mod { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 9px; border: 1px solid var(--line); color: var(--muted); font-size: 13px; transition: background .1s, color .1s, border-color .1s; }
+.mod kbd { min-width: 28px; height: 28px; font-size: 15px; }
+.mod.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mod.on kbd { background: var(--accent-ink); color: var(--accent); border-color: transparent; }
+.verdict { grid-column: 1 / -1; margin: 0; font-size: 14px; padding: 10px 12px; border-radius: 8px; background: var(--cap); border: 1px solid var(--line); min-height: 1.5em; }
+.verdict code, .verdict kbd { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .win, .ghost, .hud { transition: none; } .win.shake { animation: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lanes <span>trainer</span></h1>
+      <p class="lede">Your 3440 × 1440 display, split into lanes. Work through the lessons on the right of the screen below: each one shows a dashed amber target, and you reach it with the real shortcut.</p>
+    </div>
+    <p class="note"><b>Lanes grabs ⌃⌥ before your browser sees it.</b> In this page, press only the last key (→, ⇧→, C, A…) or click a shortcut. Click a window to focus it, and drag title bars to try snapping.</p>
+  </header>
+
+  <section class="monitor" aria-label="Simulated ultrawide monitor">
+    <div class="bezel">
+      <div class="screen" id="screen">
+        <div class="menubar"><span></span><span>Lanes Trainer</span><span class="dim">File</span><span class="dim">Window</span><span class="lanes-icon" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        <div class="desk" id="desk">
+          <div class="ruler" id="ruler"></div>
+          <div class="overlay" id="overlay" hidden></div>
+          <div class="hud" id="hud"><div class="k" id="hudKeys"></div><div class="t" id="hudText"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="readout">
+      <span id="readout">—</span>
+      <label for="laneSel">Lanes per display
+        <select id="laneSel">
+          <option value="4" selected>Auto (4 on ultrawide)</option>
+          <option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="6">6</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="panel check" aria-labelledby="checkTitle">
+    <div class="check-text">
+      <h2 id="checkTitle">Keyboard check</h2>
+      <p class="sub">Hold keys on your bottom row and watch which modifiers macOS reports. Lanes shortcuts need <b>⌃ Control</b> and <b>⌥ Option</b> lit together.</p>
+    </div>
+    <div class="mods" id="mods">
+      <span class="mod" data-m="Control"><kbd>⌃</kbd>Control</span>
+      <span class="mod" data-m="Alt"><kbd>⌥</kbd>Option</span>
+      <span class="mod" data-m="Shift"><kbd>⇧</kbd>Shift</span>
+      <span class="mod" data-m="Meta"><kbd>⌘</kbd>Command</span>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite">Press any key to start.</p>
+  </section>
+
+  <div class="lower">
+    <section class="panel">
+      <h2>Lessons</h2>
+      <p class="sub">About five minutes. Each lesson resets the desk to a starting layout.</p>
+      <ol class="lessons" id="lessons"></ol>
+    </section>
+    <section class="panel">
+      <h2>Every shortcut</h2>
+      <p class="sub">Click one to run it on the focused window. On your real desktop, hold ⌃⌥ (Control + Option) as shown.</p>
+      <div class="groups" id="groups"></div>
+      <p class="tip">Change any shortcut in <code>~/.config/lanes/config.json</code>, then choose Settings → Reload Config from the menu bar icon.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+const W = 3440, H = 1415; // visible area below a 25 pt menu bar
+let GAP = 8, N = 4;
+const $ = (s) => document.querySelector(s);
+const desk = $('#desk');
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+const APPS = {
+  term: { name: 'Claude Code', body: (i) => `<span class="line dim">~/dev/api ▸ agent ${i}</span><span class="line">&gt; claude</span><span class="line dim">✻ Reading src/routes.ts…</span><span class="line">● Edit  src/auth.ts  +12 −4</span><span class="line dim">✻ Running tests…</span><span class="line">✓ 48 passed</span>` },
+  code: { name: 'VS Code', body: () => `<span class="line dim">1  import { Router } from "express"</span><span class="line">2  export const auth = Router()</span><span class="line">3  auth.post("/login", async (req) =&gt; {</span><span class="line">4    const user = await find(req.body)</span><span class="line dim">5    // TODO: rate limit</span><span class="line">6    return sign(user)</span><span class="line">7  })</span>` },
+  web: { name: 'Chrome', body: () => `<div class="web-hero"></div><div class="web-row" style="width:80%"></div><div class="web-row" style="width:60%"></div><div class="web-row" style="width:70%"></div>` },
+};
+
+// Window state: fractions of the visible area (x0..x1, y0..y1), same model as the app.
+let wins = [];
+let order = [];  // z-order, last = front
+let focus = null;
+let history = [];
+let workspace = null;
+let undoUsed = false;
+
+function spanF(a, b, r0 = 0, r1 = 2) { return { x0: a / N, x1: b / N, y0: r0 / 2, y1: r1 / 2 }; }
+function px(f) {
+  const w = W - GAP, h = H - GAP;
+  const l = GAP + w * f.x0, r = w * f.x1, t = GAP + h * f.y0, b = h * f.y1;
+  return { l, t, w: r - l, h: b - t };
+}
+function infer(f) {
+  const a = clamp(Math.round(f.x0 * N), 0, N - 1);
+  const b = clamp(Math.round(f.x1 * N), a + 1, N);
+  let r0 = 0, r1 = 2;
+  const y0 = f.y0 * 2, y1 = f.y1 * 2;
+  if (Math.abs(y0 - Math.round(y0)) < .15 && Math.abs(y1 - Math.round(y1)) < .15) {
+    r0 = clamp(Math.round(y0), 0, 1); r1 = clamp(Math.round(y1), r0 + 1, 2);
+  }
+  return { a, b, r0, r1 };
+}
+const same = (f, g) => ['x0', 'x1', 'y0', 'y1'].every(k => Math.abs(f[k] - g[k]) < .012);
+const win = (id) => wins.find(w => w.id === id);
+
+function setLayout(layout, focusId) {
+  wins = layout.map(w => ({ ...w, f: { ...w.f } }));
+  order = wins.map(w => w.id);
+  history = []; undoUsed = false;
+  setFocus(focusId);
+}
+
+function setFocus(id) {
+  focus = id;
+  order = order.filter(x => x !== id).concat(id);
+  render();
+}
+
+// ---------- Rendering ----------
+function buildWindows() {
+  desk.querySelectorAll('.win').forEach(e => e.remove());
+  for (const w of wins) {
+    const el = document.createElement('div');
+    el.className = `win app-${w.app}`;
+    el.dataset.id = w.id;
+    el.innerHTML = `<div class="bar"><i></i><i></i><i></i><b>${w.title}</b></div><div class="body">${APPS[w.app].body(w.n || 1)}</div>`;
+    el.addEventListener('pointerdown', () => setFocus(w.id));
+    el.querySelector('.bar').addEventListener('pointerdown', (e) => startDrag(e, w));
+    desk.appendChild(el);
+  }
+}
+function place(el, f) {
+  const r = px(f);
+  Object.assign(el.style, { left: r.l / W * 100 + '%', top: r.t / H * 100 + '%', width: r.w / W * 100 + '%', height: r.h / H * 100 + '%' });
+}
+function render() {
+  if (desk.querySelectorAll('.win').length !== wins.length) buildWindows();
+  for (const w of wins) {
+    const el = desk.querySelector(`.win[data-id="${w.id}"]`);
+    place(el, w.f);
+    el.style.zIndex = 10 + order.indexOf(w.id);
+    el.classList.toggle('focused', w.id === focus);
+  }
+  const ruler = $('#ruler');
+  ruler.innerHTML = Array.from({ length: N }, (_, i) => `<div style="left:${i / N * 100}%;width:${100 / N}%"><span>Lane ${i + 1}</span></div>`).join('');
+  const w = win(focus);
+  if (w) {
+    const r = px(w.f), s = infer(w.f);
+    const aligned = same(w.f, spanF(s.a, s.b, s.r0, s.r1));
+    const where = aligned ? (s.b - s.a === 1 ? `lane ${s.a + 1}` : `lanes ${s.a + 1}–${s.b}`) + ` of ${N}` + (s.r1 - s.r0 === 1 ? (s.r0 ? ' · bottom half' : ' · top half') : '') : 'free position';
+    $('#readout').innerHTML = `<b>${APPS[w.app].name}</b> · ${where} · <b>${Math.round(r.w)} × ${Math.round(r.h)} px</b>`;
+  }
+  renderGhost();
+  checkLesson();
+}
+
+// ---------- Commands (mirror the app's logic) ----------
+function move(w, f) {
+  history.push({ id: w.id, f: { ...w.f } });
+  w.f = f;
+}
+function beep(msg) {
+  const el = desk.querySelector(`.win[data-id="${focus}"]`);
+  if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  if (msg) hud('', msg);
+}
+
+const CMDS = {
+  moveLeft:  { t: 'Move one lane left', k: ['⌃', '⌥', '←'] },
+  moveRight: { t: 'Move one lane right', k: ['⌃', '⌥', '→'] },
+  grow:      { t: 'Grow by one lane', k: ['⌃', '⌥', '⇧', '→'] },
+  shrink:    { t: 'Shrink by one lane', k: ['⌃', '⌥', '⇧', '←'] },
+  up:        { t: 'Top half, again for full height', k: ['⌃', '⌥', '↑'] },
+  down:      { t: 'Bottom half, again for full height', k: ['⌃', '⌥', '↓'] },
+  lane1: { t: 'Jump to lane 1', k: ['⌃', '⌥', '1'] }, lane2: { t: 'Jump to lane 2', k: ['⌃', '⌥', '2'] },
+  lane3: { t: 'Jump to lane 3', k: ['⌃', '⌥', '3'] }, lane4: { t: 'Jump to lane 4', k: ['⌃', '⌥', '4'] },
+  maximize:  { t: 'Maximize', k: ['⌃', '⌥', '↩'] },
+  center:    { t: 'Center, press again to cycle width', k: ['⌃', '⌥', 'C'] },
+  leftHalf:  { t: 'Left half', k: ['⌃', '⌥', '['] }, rightHalf: { t: 'Right half', k: ['⌃', '⌥', ']'] },
+  leftThird: { t: 'Left third', k: ['⌃', '⌥', 'D'] }, centerThird: { t: 'Center third', k: ['⌃', '⌥', 'F'] },
+  rightThird: { t: 'Right third', k: ['⌃', '⌥', 'G'] },
+  leftTwoThirds: { t: 'Left two thirds', k: ['⌃', '⌥', 'E'] }, rightTwoThirds: { t: 'Right two thirds', k: ['⌃', '⌥', 'T'] },
+  agentGrid: { t: "Grid the front app's windows", k: ['⌃', '⌥', 'A'] },
+  tileAll:   { t: 'Tile every window', k: ['⌃', '⌥', '⇧', 'A'] },
+  nextDisplay: { t: 'Move to next display', k: ['⌃', '⌥', 'N'] },
+  undo:      { t: 'Undo last move', k: ['⌃', '⌥', 'Z'] },
+  workspace: { t: 'Restore workspace 1', k: ['⌃', '⌥', '⌘', '1'] },
+};
+const FRACTIONS = { leftHalf: [0, 1 / 2], rightHalf: [1 / 2, 1], leftThird: [0, 1 / 3], centerThird: [1 / 3, 2 / 3], rightThird: [2 / 3, 1], leftTwoThirds: [0, 2 / 3], rightTwoThirds: [1 / 3, 1] };
+const CENTER_WIDTHS = [0.5, 0.6, 0.4];
+
+function run(cmd) {
+  hud(CMDS[cmd].k.join(' '), CMDS[cmd].t);
+  flashCmd(cmd);
+  if (cmd === 'agentGrid') return grid(wins.filter(x => x.app === win(focus).app));
+  if (cmd === 'tileAll') return grid(wins);
+  if (cmd === 'workspace') return restoreWorkspace();
+  if (cmd === 'undo') {
+    const i = history.map(h => h.id).lastIndexOf(focus);
+    if (i < 0) return beep('Nothing to undo for this window');
+    win(focus).f = history.splice(i, 1)[0].f; undoUsed = true;
+    return render();
+  }
+  if (cmd === 'nextDisplay') return beep('Only one display in this trainer');
+  const w = win(focus);
+  let s = infer(w.f);
+  if (cmd === 'moveLeft' || cmd === 'moveRight') {
+    const d = cmd === 'moveLeft' ? -1 : 1;
+    if ((d < 0 && s.a > 0) || (d > 0 && s.b < N)) { s.a += d; s.b += d; } else return beep('Already at the edge. With a second display it would hop over.');
+  } else if (cmd === 'grow') {
+    if (s.b < N) s.b++; else if (s.a > 0) s.a--; else return beep('Already full width');
+  } else if (cmd === 'shrink') {
+    if (s.b - s.a > 1) s.b--; else return beep('Already one lane wide');
+  } else if (cmd === 'up') {
+    [s.r0, s.r1] = (s.r0 === 1 && s.r1 === 2) ? [0, 2] : [0, 1];
+  } else if (cmd === 'down') {
+    [s.r0, s.r1] = (s.r0 === 0 && s.r1 === 1) ? [0, 2] : [1, 2];
+  } else if (cmd === 'maximize') {
+    s = { a: 0, b: N, r0: 0, r1: 2 };
+  } else if (cmd.startsWith('lane')) {
+    const i = +cmd.slice(4) - 1;
+    if (i >= N) return beep(`Only ${N} lanes`);
+    s = { a: i, b: i + 1, r0: s.r0, r1: s.r1 };
+  } else if (cmd === 'center') {
+    const centered = Math.abs((w.f.x0 + w.f.x1) / 2 - .5) < .01;
+    const i = CENTER_WIDTHS.findIndex(c => Math.abs((w.f.x1 - w.f.x0) - c) < .01);
+    const c = centered && i >= 0 ? CENTER_WIDTHS[(i + 1) % CENTER_WIDTHS.length] : CENTER_WIDTHS[0];
+    move(w, { x0: .5 - c / 2, x1: .5 + c / 2, y0: 0, y1: 1 });
+    return render();
+  } else if (FRACTIONS[cmd]) {
+    const [x0, x1] = FRACTIONS[cmd];
+    move(w, { x0, x1, y0: 0, y1: 1 });
+    return render();
+  }
+  move(w, spanF(s.a, s.b, s.r0, s.r1));
+  render();
+}
+
+function gridLayout(n) {
+  const maxCols = Math.max(N, 2);
+  const rows = Math.ceil(n / maxCols), cols = Math.ceil(n / rows);
+  const out = [];
+  for (let r = 0; r < rows; r++) {
+    const k = Math.min(cols, n - r * cols);
+    for (let c = 0; c < k; c++) out.push({ x0: c / k, x1: (c + 1) / k, y0: r / rows, y1: (r + 1) / rows });
+  }
+  return out;
+}
+function grid(list) {
+  const sorted = [...list].sort((a, b) => a.f.x0 - b.f.x0 || a.f.y0 - b.f.y0);
+  gridLayout(sorted.length).forEach((f, i) => move(sorted[i], f));
+  render();
+}
+
+// ---------- Workspaces ----------
+function saveWorkspace() {
+  workspace = wins.map(w => ({ id: w.id, f: { ...w.f } }));
+  hud('', 'Saved as Workspace 1 · ⌃⌥⌘1');
+  renderLessons();
+}
+function scramble() {
+  wins.forEach((w, i) => {
+    const x0 = .05 + (i * .13) % .5, y0 = .08 + (i * .11) % .3;
+    move(w, { x0, x1: x0 + .32, y0, y1: y0 + .55 });
+  });
+  render();
+}
+function restoreWorkspace() {
+  if (!workspace) return beep('Save a workspace first (lesson 7)');
+  workspace.forEach(s => { const w = win(s.id); if (w) move(w, { ...s.f }); });
+  render();
+}
+
+// ---------- Drag to snap ----------
+let drag = null;
+function startDrag(e, w) {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  const rect = desk.getBoundingClientRect();
+  drag = { w, rect, sx: e.clientX, sy: e.clientY, start: { ...w.f }, target: null, anchor: null, last: e, moved: false };
+  desk.querySelector(`.win[data-id="${w.id}"]`).classList.add('dragging');
+  window.addEventListener('pointermove', onDrag);
+  window.addEventListener('pointerup', endDrag, { once: true });
+}
+function onDrag(e) {
+  if (!drag) return;
+  drag.last = e;
+  const { rect, start, w } = drag;
+  const dx = (e.clientX - drag.sx) / rect.width, dy = (e.clientY - drag.sy) / rect.height;
+  if (Math.abs(dx) + Math.abs(dy) > .003) drag.moved = true;
+  const ww = start.x1 - start.x0, hh = start.y1 - start.y0;
+  const x0 = clamp(start.x0 + dx, -ww + .05, .95), y0 = clamp(start.y0 + dy, 0, .95);
+  w.f = { x0, x1: x0 + ww, y0, y1: y0 + hh };
+  place(desk.querySelector(`.win[data-id="${w.id}"]`), w.f);
+  updateSnap(e);
+}
+function updateSnap(e) {
+  const ov = $('#overlay');
+  if (!drag || !drag.moved || !e.shiftKey) { if (drag) { drag.target = null; drag.anchor = null; } ov.hidden = true; return; }
+  const p = { x: (e.clientX - drag.rect.left) / drag.rect.width, y: (e.clientY - drag.rect.top) / drag.rect.height };
+  const lane = clamp(Math.floor(p.x * N), 0, N - 1);
+  let a = lane, b = lane + 1;
+  if (e.metaKey || e.ctrlKey) {
+    if (drag.anchor === null) drag.anchor = lane;
+    a = Math.min(drag.anchor, lane); b = Math.max(drag.anchor, lane) + 1;
+  } else drag.anchor = null;
+  let r0 = 0, r1 = 2;
+  if (p.y < .12) [r0, r1] = [0, 1]; else if (p.y > .88) [r0, r1] = [1, 2];
+  drag.target = spanF(a, b, r0, r1);
+  const r = px(drag.target);
+  const box = (f) => { const q = px(f); return `left:${q.l / W * 100}%;top:${q.t / H * 100}%;width:${q.w / W * 100}%;height:${q.h / H * 100}%`; };
+  ov.innerHTML = Array.from({ length: N }, (_, i) => `<div class="lane" style="${box(spanF(i, i + 1))}"></div>`).join('')
+    + `<div class="hit" style="${box(drag.target)}">${b - a}/${N} · ${Math.round(r.w)}×${Math.round(r.h)}</div>`;
+  ov.hidden = false;
+}
+function endDrag() {
+  window.removeEventListener('pointermove', onDrag);
+  if (!drag) return;
+  const { w, start, target } = drag;
+  desk.querySelector(`.win[data-id="${w.id}"]`).classList.remove('dragging');
+  $('#overlay').hidden = true;
+  const dropped = { ...w.f };
+  w.f = start;
+  if (target) { move(w, target); hud('⇧ drag', 'Snapped to lanes'); }
+  else if (drag.moved) move(w, dropped);
+  drag = null;
+  render();
+}
+window.addEventListener('keydown', (e) => { if (drag && (e.key === 'Shift' || e.key === 'Meta' || e.key === 'Control')) updateSnap({ ...pick(drag.last), shiftKey: e.shiftKey || e.key === 'Shift', metaKey: e.metaKey || e.key === 'Meta', ctrlKey: e.ctrlKey }); });
+window.addEventListener('keyup', (e) => { if (drag && (e.key === 'Shift' || e.key === 'Meta' || e.key === 'Control')) updateSnap({ ...pick(drag.last), shiftKey: e.shiftKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey }); });
+const pick = (e) => ({ clientX: e.clientX, clientY: e.clientY });
+
+// ---------- Keyboard ----------
+const KEYMAP = {
+  ArrowLeft: (e) => e.shiftKey ? 'shrink' : 'moveLeft', ArrowRight: (e) => e.shiftKey ? 'grow' : 'moveRight',
+  ArrowUp: () => 'up', ArrowDown: () => 'down', Enter: () => 'maximize',
+  c: () => 'center', '[': () => 'leftHalf', ']': () => 'rightHalf', d: () => 'leftThird', f: () => 'centerThird',
+  g: () => 'rightThird', e: () => 'leftTwoThirds', t: () => 'rightTwoThirds',
+  a: (e) => e.shiftKey ? 'tileAll' : 'agentGrid', n: () => 'nextDisplay', z: () => 'undo',
+  1: () => 'lane1', 2: () => 'lane2', 3: () => 'lane3', 4: () => 'lane4',
+};
+window.addEventListener('keydown', (e) => {
+  if (e.target.closest('select, input, textarea')) return;
+  const full = e.ctrlKey && e.altKey;
+  if (e.metaKey && full && e.code === 'Digit1') { e.preventDefault(); return run('workspace'); }
+  if ((e.metaKey || e.ctrlKey || e.altKey) && !full) return; // leave ⌘C, ⌘Z etc. alone
+  const key = e.code.startsWith('Digit') ? e.code.slice(5) : e.code.startsWith('Key') ? e.code.slice(3).toLowerCase() : e.key;
+  const f = KEYMAP[key];
+  if (!f) return;
+  e.preventDefault();
+  run(f(e));
+});
+
+// ---------- HUD + reference ----------
+let hudTimer;
+function hud(keys, text) {
+  $('#hudKeys').textContent = keys; $('#hudKeys').hidden = !keys;
+  $('#hudText').textContent = text;
+  $('#hud').classList.add('show');
+  clearTimeout(hudTimer);
+  hudTimer = setTimeout(() => $('#hud').classList.remove('show'), 1100);
+}
+const GROUPS = [
+  ['Lanes', ['moveLeft', 'moveRight', 'grow', 'shrink', 'up', 'down']],
+  ['Jump & fill', ['lane1', 'lane2', 'lane3', 'lane4', 'maximize', 'center']],
+  ['Halves & thirds', ['leftHalf', 'rightHalf', 'leftThird', 'centerThird', 'rightThird', 'leftTwoThirds', 'rightTwoThirds']],
+  ['Many windows', ['agentGrid', 'tileAll', 'workspace', 'nextDisplay', 'undo']],
+];
+$('#groups').innerHTML = GROUPS.map(([name, cmds]) => `<div class="group"><h3>${name}</h3>${cmds.map(c =>
+  `<button class="cmd" data-cmd="${c}"><span>${CMDS[c].t}</span><span class="caps">${CMDS[c].k.map(k => `<kbd>${k}</kbd>`).join('')}</span></button>`).join('')}</div>`).join('');
+$('#groups').addEventListener('click', (e) => { const b = e.target.closest('.cmd'); if (b) run(b.dataset.cmd); });
+function flashCmd(cmd) {
+  const b = document.querySelector(`.cmd[data-cmd="${cmd}"]`);
+  if (!b) return;
+  b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 350);
+}
+$('#laneSel').addEventListener('change', (e) => { N = +e.target.value; render(); });
+
+// ---------- Lessons ----------
+const T = (n, f) => ({ id: 't' + n, app: 'term', n, title: `claude — agent ${n}`, f });
+const ED = (f) => ({ id: 'ed', app: 'code', title: 'auth.ts — api', f });
+const BR = (f) => ({ id: 'br', app: 'web', title: 'localhost:3000', f });
+const free = (x0, y0, w, h) => ({ x0, x1: x0 + w, y0, y1: y0 + h });
+
+const LESSONS = [
+  { name: 'Move between lanes', keys: '⌃⌥ ← →',
+    text: 'The screen is split into 4 lanes. <strong>Press → twice</strong> to walk the terminal from lane 1 to lane 3. The window keeps its width.',
+    setup: () => setLayout([ED(spanF(1, 3)), BR(spanF(3, 4)), T(1, spanF(0, 1))], 't1'),
+    goal: { id: 't1', f: () => spanF(2, 3), label: 'Lane 3' } },
+  { name: 'Grow and shrink', keys: '⌃⌥⇧ ← →',
+    text: 'The editor sits in lane 2. <strong>Press ⇧→ twice</strong> to stretch it across lanes 2–4. ⇧← takes a lane back.',
+    setup: () => setLayout([T(1, spanF(0, 1)), BR(spanF(3, 4)), ED(spanF(1, 2))], 'ed'),
+    goal: { id: 'ed', f: () => spanF(1, 4), label: 'Lanes 2–4' } },
+  { name: 'Jump and stack', keys: '⌃⌥ 1–4 ↑ ↓',
+    text: 'Send the browser straight to a lane with a number, then use ↑ / ↓ to take the top or bottom half. <strong>Press 1, then ↑.</strong>',
+    setup: () => setLayout([T(1, spanF(0, 1, 1, 2)), ED(spanF(1, 3)), BR(spanF(3, 4))], 'br'),
+    goal: { id: 'br', f: () => spanF(0, 1, 0, 1), label: 'Lane 1 · top' } },
+  { name: 'Center for reading', keys: '⌃⌥ C',
+    text: 'Full width is too wide to read on an ultrawide. C centers the window at 50%; pressing again cycles to 60% and 40%. <strong>Get the editor to 60%.</strong>',
+    setup: () => setLayout([T(1, spanF(0, 1)), BR(spanF(3, 4)), ED(spanF(0, 4))], 'ed'),
+    goal: { id: 'ed', f: () => ({ x0: .2, x1: .8, y0: 0, y1: 1 }), label: 'Centered 60%' } },
+  { name: 'Agent grid', keys: '⌃⌥ A',
+    text: 'Running several Claude Code sessions? Focus any terminal and <strong>press A</strong>. Every window of that app gets a balanced grid. Five terminals become 3 + 2.',
+    setup: () => setLayout([ED(spanF(1, 3)), BR(spanF(3, 4)), T(1, free(.04, .05, .3, .6)), T(2, free(.12, .2, .3, .6)), T(3, free(.2, .35, .3, .6)), T(4, free(.5, .1, .28, .55)), T(5, free(.6, .3, .28, .55))], 't3'),
+    check: () => { const ts = wins.filter(w => w.app === 'term').sort((a, b) => a.f.x0 - b.f.x0 || a.f.y0 - b.f.y0); const g = gridLayout(ts.length); return g.every(f => ts.some(t => same(t.f, f))); } },
+  { name: 'Drag to snap', keys: '⇧ while dragging',
+    text: 'Drag the editor by its title bar and <strong>hold ⇧</strong> to see the lanes. Then <strong>also hold ⌘</strong> and sweep from lane 1 to lane 2 to span both. Release to snap.',
+    setup: () => setLayout([T(1, spanF(3, 4)), BR(spanF(2, 3)), ED(free(.3, .15, .35, .6))], 'ed'),
+    goal: { id: 'ed', f: () => spanF(0, 2), label: 'Lanes 1–2' } },
+  { name: 'Undo and workspaces', keys: '⌃⌥ Z · ⌃⌥⌘ 1',
+    text: '<strong>Press ↩</strong> to maximize the editor, then <strong>Z</strong> to put it back. For whole setups, use the menu bar icon: <em>Save Current Layout as Workspace…</em>, then restore it any time with ⌃⌥⌘1. Try it here:',
+    workspace: true,
+    setup: () => setLayout([T(1, spanF(0, 1)), ED(spanF(1, 3)), BR(spanF(3, 4))], 'ed'),
+    check: () => undoUsed && same(win('ed').f, spanF(1, 3)) },
+];
+let current = 0;
+const done = new Set();
+
+function renderLessons() {
+  $('#lessons').innerHTML = LESSONS.map((l, i) => `
+    <li class="lesson ${i === current ? 'active' : ''} ${done.has(i) ? 'done' : ''}">
+      <button data-i="${i}" aria-expanded="${i === current}"><span class="n">${done.has(i) ? '✓' : i + 1}</span><span class="name">${l.name}</span><span class="keys">${l.keys}</span></button>
+      ${i === current ? `<div class="detail"><p>${l.text}</p>
+        ${l.workspace ? `<div class="row"><button class="btn" data-act="save">Save layout</button><button class="btn" data-act="scramble">Mess it up</button><button class="btn" data-act="restore" ${workspace ? '' : 'disabled'}>Restore ⌃⌥⌘1</button></div>` : ''}
+        <div class="row"><button class="btn" data-act="reset">Reset desk</button>${done.has(i) ? `<span class="status">Done</span>${i < LESSONS.length - 1 ? '<button class="btn primary" data-act="next">Next lesson</button>' : '<span class="status">· You know Lanes now. Try it on your real desktop.</span>'}` : ''}</div>
+      </div>` : ''}
+    </li>`).join('');
+}
+$('#lessons').addEventListener('click', (e) => {
+  const head = e.target.closest('button[data-i]');
+  if (head) return startLesson(+head.dataset.i);
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act === 'reset') startLesson(current);
+  if (act === 'next') startLesson(current + 1);
+  if (act === 'save') saveWorkspace();
+  if (act === 'scramble') scramble();
+  if (act === 'restore') run('workspace');
+});
+function startLesson(i) {
+  current = i;
+  N = 4; $('#laneSel').value = '4';
+  renderLessons();
+  LESSONS[i].setup();
+}
+function renderGhost() {
+  desk.querySelector('.ghost')?.remove();
+  const g = LESSONS[current]?.goal;
+  if (!g) return;
+  const f = g.f(), r = px(f);
+  const el = document.createElement('div');
+  el.className = 'ghost' + (same(win(g.id).f, f) ? ' met' : '');
+  Object.assign(el.style, { left: r.l / W * 100 + '%', top: r.t / H * 100 + '%', width: r.w / W * 100 + '%', height: r.h / H * 100 + '%' });
+  el.innerHTML = `<span>${g.label}</span>`;
+  desk.appendChild(el);
+}
+function checkLesson() {
+  const l = LESSONS[current];
+  if (!l || done.has(current)) return;
+  const ok = l.check ? l.check() : same(win(l.goal.id).f, l.goal.f());
+  if (ok) { done.add(current); renderLessons(); setTimeout(() => hud('✓', 'Lesson complete'), 250); }
+}
+
+// ---------- Keyboard check ----------
+const MOD_KEYS = ['Control', 'Alt', 'Shift', 'Meta'];
+const MOD_NAMES = { ControlLeft: '⌃ Control', ControlRight: '⌃ Control', AltLeft: '⌥ Option', AltRight: '⌥ Option', MetaLeft: '⌘ Command', MetaRight: '⌘ Command', ShiftLeft: '⇧ Shift', ShiftRight: '⇧ Shift' };
+const ARROWS = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
+function showMods(e) {
+  document.querySelectorAll('.mod').forEach(m => m.classList.toggle('on', e.getModifierState(m.dataset.m)));
+}
+function checkKey(e) {
+  showMods(e);
+  if (e.type !== 'keydown') return;
+  const v = $('#verdict');
+  const ctrl = e.ctrlKey, alt = e.altKey;
+  if (MOD_NAMES[e.code]) {
+    const both = ctrl && alt;
+    v.innerHTML = `That key is <b>${MOD_NAMES[e.code]}</b>${e.location === 2 ? ' (right side)' : ''}.` +
+      (both ? ' ⌃ and ⌥ are both held, so this combo works for Lanes.' : ' Find the pair that lights up both ⌃ Control and ⌥ Option.');
+    return;
+  }
+  if (ctrl && alt) {
+    // The browser only receives ⌃⌥ combos that Lanes did not grab.
+    v.innerHTML = `The page received <kbd>⌃⌥${ARROWS[e.key] || e.key.toUpperCase()}</kbd>, so <b>Lanes did not catch it</b>. Either Lanes isn't running, or this shortcut failed to register. Open the menu bar icon and look for a ⚠️ line at the top.`;
+  } else if (e.key.length === 1 || ARROWS[e.key]) {
+    v.innerHTML = `Key <kbd>${ARROWS[e.key] || e.key}</kbd> (position <code>${e.code}</code>). Lanes matches key <em>positions</em> as on a US keyboard, so <code>BracketLeft</code> is the key just right of P.`;
+  }
+}
+window.addEventListener('keydown', checkKey);
+window.addEventListener('keyup', checkKey);
+window.addEventListener('blur', () => document.querySelectorAll('.mod').forEach(m => m.classList.remove('on')));
+
+startLesson(0);
+</script>
